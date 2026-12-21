@@ -15,10 +15,10 @@ using Unity.VisualScripting;
 public class LoginPanel : MonoBehaviour
 {
     [Header("UI Settings:")]
-    [SerializeField] Button loginButton;
+    [SerializeField] UIButton loginButton;
     [SerializeField] Button hideButton;
-    [SerializeField] Button signButton;
-    [SerializeField] Button forgetButton;
+    [SerializeField] UIButton signButton;
+    [SerializeField] UIButton forgetButton;
 
     [SerializeField] UIPasswordField password_Inputfield;
     [SerializeField] TMP_InputField email_Inputfield;
@@ -37,9 +37,9 @@ public class LoginPanel : MonoBehaviour
     /// </summary>
     private void OnEnable()
     {
-        loginButton.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); LoginAction(); });
-        signButton.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); Actions.ChangePanelActions(CanvasType.signup); });
-        forgetButton.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); Actions.ChangePanelActions(CanvasType.forgetpassword); });
+        loginButton.mClickAction.AddListener(() => { AudioManager.Instance.PlayButton(); LoginAction(); });
+        signButton.mClickAction.AddListener(() => { AudioManager.Instance.PlayButton(); Actions.ChangePanelActions(CanvasType.signup); });
+        forgetButton.mClickAction.AddListener(() => { AudioManager.Instance.PlayButton(); Actions.ChangePanelActions(CanvasType.forgetpassword); });
 
         email_Inputfield.text = "";
     }
@@ -49,9 +49,9 @@ public class LoginPanel : MonoBehaviour
     /// </summary>
     private void OnDisable()
     {
-        loginButton.onClick.RemoveAllListeners();
-        signButton.onClick.RemoveAllListeners();
-        forgetButton.onClick.RemoveAllListeners();  
+        loginButton.mClickAction.RemoveAllListeners();
+        signButton.mClickAction.RemoveAllListeners();
+        forgetButton.mClickAction.RemoveAllListeners();  
     }
 
     private static bool ValidateEmail(string email)

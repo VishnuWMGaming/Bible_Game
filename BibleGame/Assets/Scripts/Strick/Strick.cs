@@ -15,6 +15,8 @@ public class Strick : MonoBehaviour
     [SerializeField] Button button;
     public Button MButton => button;
 
+    [SerializeField] UISlider iSlider;
+
     IStrick callback;
 
     private void OnEnable()
@@ -22,12 +24,14 @@ public class Strick : MonoBehaviour
         detail.text = "Loading..."; 
     }
 
-    public void Init(string val,int ind,IStrick callbackIN)
+    public void Init(string val,int ind,float percentage,IStrick callbackIN)
     {
         detail.text = val;
         index = ind;
 
         callback = callbackIN;
+
+        iSlider.SetPercentage(percentage);
 
         button.onClick.AddListener(() =>
         {

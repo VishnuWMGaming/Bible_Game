@@ -21,8 +21,8 @@ public class SignPanel : MonoBehaviour
     [SerializeField] TMP_InputField mobileNumber_InputField;
     [SerializeField] TMP_Text phoneCodeTxt;
 
-    [SerializeField] Button loginButton;
-    [SerializeField] Button signUpButton;
+    [SerializeField] UIButton loginButton;
+    [SerializeField] UIButton signUpButton;
 
     [Space]
     [SerializeField] CountryLoader countryLoader;
@@ -47,8 +47,8 @@ public class SignPanel : MonoBehaviour
         mobileNumber_InputField.text = "";
         churchName_InputField.text = "";
 
-        loginButton.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); Actions.ChangePanelActions(CanvasType.login); });
-        signUpButton.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); SignUpAction(); });
+        loginButton.mClickAction.AddListener(() => { AudioManager.Instance.PlayButton(); Actions.ChangePanelActions(CanvasType.login); });
+        signUpButton.mClickAction.AddListener(() => { AudioManager.Instance.PlayButton(); SignUpAction(); });
 
         phoneCodeTxt.text = "Phone Code";
 
@@ -67,8 +67,8 @@ public class SignPanel : MonoBehaviour
 
     private void OnDisable()
     {
-        loginButton.onClick.RemoveAllListeners();
-        signUpButton.onClick.RemoveAllListeners();
+        loginButton.mClickAction.RemoveAllListeners();
+        signUpButton.mClickAction.RemoveAllListeners();
         mobileNumber_InputField.onSelect.RemoveAllListeners();
 
         countryLoader.SetPhoneCode -= SetPhoneCode;

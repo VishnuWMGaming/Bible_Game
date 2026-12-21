@@ -34,6 +34,17 @@ public class HomePanel : MonoBehaviour
     [Header("ImageDownloader")]
     [SerializeField] ImageDownloader imageDownloader;
 
+    [SerializeField] profileTab profileTab;
+    [SerializeField] UISlideAnimation mGameTab;
+    [SerializeField] StrickTubPanel strickTub;
+    [SerializeField] UISlideAnimation mBibleTab;
+
+
+    int userStreaks;
+    int levelsEarned;
+    int coinsEarned;
+
+
     /// <summary>
     /// Action implemented on enable
     /// </summary>
@@ -81,6 +92,8 @@ public class HomePanel : MonoBehaviour
 
                                               PopUp.Instance.EnableLoad(false);
 
+                                              Actions.VersionCheck();
+
                                               DevDebug.Log("Guest login successful", DebugColor.Green);
                                           });
                                       }
@@ -123,7 +136,6 @@ public class HomePanel : MonoBehaviour
 
         DevDebug.Log($"Token: {PlayerPrefs.GetString("AuthorizationToken")}",DebugColor.Indigo);
         playBtn.onClick.AddListener(OnPlayerButtonClicked); 
-
         
         if (PlayerPrefs.HasKey("AuthorizationToken"))
         {
@@ -179,15 +191,40 @@ public class HomePanel : MonoBehaviour
                 return;
             }
 
-            userName.text = res.ResponseData.name;
-            churchName.text = $"Church: {res.ResponseData.church}";
+            Actions.VersionCheck();
 
-            Sprite pic = res.ResponseData.profile_pic == "0" ? null  : await DownloadSpriteAsync($"{ServiceURL.imageURL}{res.ResponseData.profile_pic}");
+            string userName = res.ResponseData.name;
+            string churchName = $"Church: {res.ResponseData.church}";
 
-            if(pic != null)
-            iPic.SetRightSize(pic, true);
+            int userStreaks = 0;
+            int levelsEarned = 0;
+            int coinsEarned = 0;
 
-            AppData.loginData = new LoginData(AppData.loginData.Email, AppData.loginData.Password, AppData.loginData.Name, res.ResponseData.church,pic);
+            Sprite pic = res.ResponseData.profile_pic == "0" ? null : await DownloadSpriteAsync($"{ServiceURL.imageURL}{res.ResponseData.profile_pic}");
+
+            if (pic != null)
+                iPic.SetRightSize(pic, true);
+
+
+            UserInfoAPI.Get(async (success, res) =>
+            {
+                if (!success)
+                {
+                    Debug.LogError("Unable to fetch the user info");
+                    return;
+                }
+
+                DevDebug.Log($"GameStreaks: {res.ResponseData.total_game_streak} Coins:{res.ResponseData.total_coins_earned}Levels:{res.ResponseData.levels_finished}</color>", DebugColor.Blue);
+
+                userStreaks = res.ResponseData.total_game_streak;
+                levelsEarned = res.ResponseData.levels_finished;
+                coinsEarned = res.ResponseData.total_coins_earned;
+
+            }, res.ResponseData.user_id);
+
+            AppData.loginData = new LoginData(AppData.loginData.Email, AppData.loginData.Password, AppData.loginData.Name, res.ResponseData.church, pic);
+
+
 
             #region Fetching streak details
 
@@ -213,14 +250,28 @@ public class HomePanel : MonoBehaviour
                 playBtn?.onClick.AddListener(() =>
                 {
                     AudioManager.Instance.PlayButton();
-                    
+
                     if (res.ResponseData == null || res.ResponseData.Count <= 0)
                         Actions.ChangePanelActions(CanvasType.ageSelect);
                     else
                         Actions.ChangePanelActions(CanvasType.selectStreak);
                 });
 
+                strickTub.Init(StreakAPI.streakDatas.Count <= 0);
+
+                profileTab.Init(userName,
+                           churchName,
+                           userStreaks,
+                           levelsEarned,
+                           coinsEarned);
+
+                mGameTab.Show();
+                mBibleTab.Show();
+
             });
+
+
+           
             #endregion
         });
     }
@@ -244,7 +295,7 @@ public class HomePanel : MonoBehaviour
 
     private void Start()
     {
-        Actions.VersionCheck();
+       
     }
 
 

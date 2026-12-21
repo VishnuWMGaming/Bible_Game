@@ -1,14 +1,14 @@
+using BibleGame.Data;
+using DebugUtils;
+using DG.Tweening;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
-
-using UnityEngine.UI;
 using TMPro;
-using UnityEngine.Events;
-using BibleGame.Data;
-using DebugUtils;
 using Unity.VisualScripting;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
 
 public class PopUp : MonoBehaviour
 {
@@ -31,8 +31,8 @@ public class PopUp : MonoBehaviour
 
     [SerializeField] TMP_Text choiceMessageText;
     [SerializeField] GameObject panel_Choice;
-    [SerializeField] Button choiceOne;
-    [SerializeField] Button choiceTwo;
+    [SerializeField] UIButton choiceOne;
+    [SerializeField] UIButton choiceTwo;
 
 
     private void OnEnable()
@@ -55,55 +55,108 @@ public class PopUp : MonoBehaviour
 
         //loadingPanel_Portrait.SetActive(false);
 
-       // DevDebug.Log($"LoadingP .. {enable}", DebugColor.Brown);
+        // DevDebug.Log($"LoadingP .. {enable}", DebugColor.Brown);
         loadingPanel_Portrait.SetActive(enable);
     }
 
-    public void ShowMessage(string message,UnityAction closeAction = null,MScreenOriatation mScreenOriatation = MScreenOriatation.portrait)
+    public void AnimatePopup(Transform popup, float duration = 0.4f)
+    {
+        popup.DOKill();
+        popup.localScale = Vector3.one * 0.65f;
+        popup.gameObject.SetActive(true);
+
+        popup.DOScale(Vector3.one, duration)
+            .SetEase(Ease.OutBack, 1.5f)
+            .SetUpdate(true);
+    }
+
+    public void AnimatePopupClose(Transform popup,
+        UnityAction onComplete = null, float duration = 0.2f)
+    {
+        popup.DOKill();
+
+        popup.DOScale(Vector3.one * 0.65f, duration)
+            .SetEase(Ease.InBack)
+            .SetUpdate(true)
+            .OnComplete(() =>
+            {
+                popup.gameObject.SetActive(false);
+                popup.localScale = Vector3.one;
+                onComplete?.Invoke();
+            });
+    }
+
+    public void ShowMessage(string message, UnityAction closeAction = null,
+      MScreenOriatation mScreenOriatation = MScreenOriatation.portrait)
     {
         if (AppData.orientation == null)
             AppData.orientation = MScreenOriatation.portrait;
 
+        panel_Portrait.transform.DOKill();
+        panel_Landscape.transform.DOKill();
+
         panel_Portrait.gameObject.SetActive(false);
         panel_Landscape.gameObject.SetActive(false);
 
-        PanelPop panelPop = mScreenOriatation == MScreenOriatation.portrait? panel_Portrait : panel_Landscape;
-
-        panelPop.gameObject.SetActive(true);
-
-        panelPop.CloseBtn?.onClick.RemoveAllListeners();
-        panelPop.CloseBtn?.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); panelPop.gameObject.SetActive(false); });
-
-        if (closeAction != null)
-            panelPop.CloseBtn?.onClick.AddListener(closeAction);
+        PanelPop panelPop = mScreenOriatation == MScreenOriatation.portrait
+            ? panel_Portrait : panel_Landscape;
 
         panelPop.messageTxt.text = message;
 
-        //closeBtn?.onClick.RemoveAllListeners();
-        //closeBtn?.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); panel.SetActive(false); });
+        AnimatePopup(panelPop.transform);
 
-        //if(closeAction != null)
-        //closeBtn?.onClick.AddListener(closeAction);
+        if (panelPop.CloseBtn != null)
+        {
+            panelPop.CloseBtn.interactable = true;
+            panelPop.CloseBtn.onClick.RemoveAllListeners();
 
-        //messageText.text = message;   
+            panelPop.CloseBtn.onClick.AddListener(() =>
+            {
+                AudioManager.Instance.PlayButton();
+
+                panelPop.CloseBtn.interactable = false;
+
+                AnimatePopupClose(panelPop.transform, closeAction);
+            });
+        }
     }
 
-      
-    public void ShowChoice(string message, string choiceOneText, string choiceTwoText, UnityAction choiceOneAction, UnityAction choiceTwoAction)
+    public void ShowChoice(string message, string choiceOneText,
+    string choiceTwoText, UnityAction choiceOneAction,
+    UnityAction choiceTwoAction)
     {
         choiceMessageText.text = message;
 
-        panel_Choice.SetActive(true);
-        choiceOne.onClick.RemoveAllListeners();
-        choiceTwo.onClick.RemoveAllListeners();
+        choiceOne.mClickAction.RemoveAllListeners();
+        choiceTwo.mClickAction.RemoveAllListeners();
+
         choiceOne.GetComponentInChildren<TMP_Text>().text = choiceOneText;
         choiceTwo.GetComponentInChildren<TMP_Text>().text = choiceTwoText;
-        choiceOne.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); panel_Choice.SetActive(false); });
-        choiceTwo.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); panel_Choice.SetActive(false); });
-        if (choiceOneAction != null)
-            choiceOne.onClick.AddListener(choiceOneAction);
-        if (choiceTwoAction != null)
-            choiceTwo.onClick.AddListener(choiceTwoAction);
+
+        choiceOne.GetButton.interactable = true;
+        choiceTwo.GetButton.interactable = true;
+
+        AnimatePopup(panel_Choice.transform);
+
+        choiceOne.mClickAction.AddListener(() =>
+        {
+            AudioManager.Instance.PlayButton();
+
+            choiceOne.GetButton.interactable = false;
+            choiceTwo.GetButton.interactable = false;
+
+            AnimatePopupClose(panel_Choice.transform, choiceOneAction);
+        });
+
+        choiceTwo.mClickAction.AddListener(() =>
+        {
+            AudioManager.Instance.PlayButton();
+
+            choiceOne.GetButton.interactable = false;
+            choiceTwo.GetButton.interactable = false;
+
+            AnimatePopupClose(panel_Choice.transform, choiceTwoAction);
+        });
     }
 
 }

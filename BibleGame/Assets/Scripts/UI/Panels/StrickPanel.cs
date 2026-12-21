@@ -121,10 +121,12 @@ public class StrickPanel : MonoBehaviour,IStrick
             };
 
             string title =
-                $"<b>{bibleCode},{data.book_id}</b> {data.percentage:F2}%\n" +
+                $"<b>{bibleCode},{data.book_id}</b>\n" +
                 $"<size=15>{age}\n{data.testament} Testamant</size>";
 
-            strck.Init(title, i, this);
+            float percentage = data.percentage;
+
+            strck.Init(title, i, percentage, this);
         }
     }
 

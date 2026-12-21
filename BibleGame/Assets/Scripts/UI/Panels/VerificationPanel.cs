@@ -16,9 +16,9 @@ public class VerificationPanel : MonoBehaviour
 
     [SerializeField] List<TMP_Text> otps = new List<TMP_Text>();
 
-    [SerializeField] Button verifyBtn;
-    [SerializeField] Button backBtn;
-    [SerializeField] Button resendBtn;
+    [SerializeField] UIButton verifyBtn;
+    [SerializeField] UIButton backBtn;
+    [SerializeField] UIButton resendBtn;
 
     [SerializeField] TMP_Text timerText;
     [SerializeField] GameObject resendCodeText;
@@ -46,10 +46,10 @@ public class VerificationPanel : MonoBehaviour
 
         //Notifications.Instance.SendNotification("OTP", "your otp " + AppData.otpData.Otp);
 
-        verifyBtn.onClick.AddListener(VerifyAction);
-        verifyBtn.interactable = false;
+        verifyBtn.mClickAction.AddListener(VerifyAction);
+        verifyBtn.GetButton.interactable = false;
 
-        backBtn.onClick.AddListener(() => {
+        backBtn.mClickAction.AddListener(() => {
 
             AudioManager.Instance.PlayButton();
             Actions.ChangePanelActions(AppData.otpPage switch
@@ -74,11 +74,11 @@ public class VerificationPanel : MonoBehaviour
     private void OnDisable()
     {
         otpInputField.onValueChanged.RemoveAllListeners();
-        verifyBtn.onClick.RemoveAllListeners();
-        backBtn.onClick.RemoveAllListeners();
-        resendBtn.onClick.RemoveAllListeners();
+        verifyBtn.mClickAction.RemoveAllListeners();
+        backBtn.mClickAction.RemoveAllListeners();
+        resendBtn.mClickAction.RemoveAllListeners();
 
-        verifyBtn.interactable = false;
+        verifyBtn.GetButton.interactable = false;
 
         for (int i = 0; i < otps.Count; i++)
         {
@@ -179,7 +179,7 @@ public class VerificationPanel : MonoBehaviour
             otps[i].text = otpArray[i].ToString();
         }
 
-        verifyBtn.interactable = otpArray.Length == 4;
+        verifyBtn.GetButton.interactable = otpArray.Length == 4;
     }
 
     #region TIMER
@@ -200,7 +200,7 @@ public class VerificationPanel : MonoBehaviour
         }
 
         resendBtn.gameObject.SetActive(true);
-        resendBtn.onClick.AddListener(()=> { AudioManager.Instance.PlayButton(); ResendOTPAction(); });
+        resendBtn.mClickAction.AddListener(()=> { AudioManager.Instance.PlayButton(); ResendOTPAction(); });
         
         resendCodeText.gameObject.SetActive(false);
 
@@ -211,7 +211,7 @@ public class VerificationPanel : MonoBehaviour
     {
         ResendOtpAPI.Resend(resendCallback);
 
-        resendBtn.onClick.RemoveAllListeners();
+        resendBtn.mClickAction.RemoveAllListeners();
         resendBtn.gameObject.SetActive(false);
 
         resendCodeText.gameObject.SetActive(true);

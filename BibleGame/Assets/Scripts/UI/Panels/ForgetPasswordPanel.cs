@@ -15,8 +15,8 @@ public class ForgetPasswordPanel : MonoBehaviour
 {
     [Header("UI Settings:")]
     [SerializeField] TMP_InputField inputField;
-    [SerializeField] Button _nextBtn;
-    [SerializeField] Button _backBtn;
+    [SerializeField] UIButton _nextBtn;
+    [SerializeField] UIButton _backBtn;
 
     private const string matchEmailPattern =
       @"^(([\w-]+\.)+[\w-]+|([a-zA-Z]{1}|[\w-]{2,}))@"
@@ -29,8 +29,8 @@ public class ForgetPasswordPanel : MonoBehaviour
     /// </summary>
     private void OnEnable()
     {
-        _nextBtn.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); ForgetPasswordAction(); });
-        _backBtn.onClick.AddListener(()=> { AudioManager.Instance.PlayButton(); Actions.ChangePanelActions(CanvasType.login); });
+        _nextBtn.mClickAction.AddListener(() => { AudioManager.Instance.PlayButton(); ForgetPasswordAction(); });
+        _backBtn.mClickAction.AddListener(()=> { AudioManager.Instance.PlayButton(); Actions.ChangePanelActions(CanvasType.login); });
 
         inputField.text = "";
     }
@@ -40,8 +40,8 @@ public class ForgetPasswordPanel : MonoBehaviour
     /// </summary>
     private void OnDisable()
     {
-        _nextBtn.onClick.RemoveAllListeners();
-        _backBtn.onClick.RemoveAllListeners();
+        _nextBtn.mClickAction.RemoveAllListeners();
+        _backBtn.mClickAction.RemoveAllListeners();
     }
 
 

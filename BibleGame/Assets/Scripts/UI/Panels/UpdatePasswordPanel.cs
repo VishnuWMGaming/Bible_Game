@@ -16,8 +16,8 @@ public class UpdatePasswordPanel : MonoBehaviour
     [SerializeField] UIPasswordField inputfield_password;
     [SerializeField] UIPasswordField inputField_passwordConfirm;
 
-    [SerializeField] Button updateBtn;
-    [SerializeField] Button backBtn;
+    [SerializeField] UIButton updateBtn;
+    [SerializeField] UIButton backBtn;
 
     string error_message;
 
@@ -26,8 +26,8 @@ public class UpdatePasswordPanel : MonoBehaviour
     /// </summary>
     private void OnEnable()
     {
-       updateBtn.onClick.AddListener(()=> { UpdateAction(); AudioManager.Instance.PlayButton(); });
-       backBtn.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); Actions.ChangePanelActions(CanvasType.forgetpassword); });
+       updateBtn.mClickAction.AddListener(()=> { UpdateAction(); AudioManager.Instance.PlayButton(); });
+       backBtn.mClickAction.AddListener(() => { AudioManager.Instance.PlayButton(); Actions.ChangePanelActions(CanvasType.forgetpassword); });
     }
 
     /// <summary>
@@ -35,8 +35,8 @@ public class UpdatePasswordPanel : MonoBehaviour
     /// </summary>
     private void OnDisable()
     {
-        updateBtn.onClick.RemoveAllListeners();
-        backBtn.onClick.RemoveAllListeners();
+        updateBtn.mClickAction.RemoveAllListeners();
+        backBtn.mClickAction.RemoveAllListeners();
     }
 
 
