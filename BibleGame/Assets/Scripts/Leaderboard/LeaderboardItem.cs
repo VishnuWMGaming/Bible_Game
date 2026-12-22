@@ -30,7 +30,7 @@ public class LeaderboardItem : MonoBehaviour, ICell
     [SerializeField] string mID;
 
     [Space]
-    [SerializeField] Button mButton;
+    [SerializeField] UIButton mButton;
 
 
     private void OnDisable()
@@ -57,8 +57,8 @@ public class LeaderboardItem : MonoBehaviour, ICell
             profileImg.SetRightSize(sprite, true);
         }
 
-        mButton?.onClick.RemoveAllListeners();
-        mButton?.onClick.AddListener(() =>
+        mButton?.mClickAction.RemoveAllListeners();
+        mButton?.mClickAction.AddListener(() =>
         {
             callback.ShowInfo(id);
         });

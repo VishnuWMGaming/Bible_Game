@@ -4,6 +4,7 @@ using UnityEngine.UI;
 using UnityEngine.Events;
 using TMPro;
 using DG.Tweening;
+using System;
 
 public interface IUIButton
 {
@@ -97,16 +98,17 @@ public class UIButton : MonoBehaviour
     {
         AudioManager.Instance.PlayButton();
 
-        PlayScaleAnimation();
-
-        if (isSetAct)
+        PlayScaleAnimation(() => 
         {
-            SelectAction();
-        }
+            if (isSetAct)
+            {
+                SelectAction();
+            }
 
-        mClickAction?.Invoke();
+            mClickAction?.Invoke();
 
-        callback?.SelectAction(this);
+            callback?.SelectAction(this);
+        });
     }
 
     public void SelectAction()
@@ -123,7 +125,7 @@ public class UIButton : MonoBehaviour
 
     #region SCALE_ANIMATION
 
-    public void PlayScaleAnimation()
+    public void PlayScaleAnimation(Action onfinish = null)
     {
         if (!isActiveAndEnabled)
             return;
@@ -136,19 +138,19 @@ public class UIButton : MonoBehaviour
                 return;
 
             case ButtonScaleType.ScaleDown:
-                scaleTween = CreateScaleTween(scaleDownValue);
+                scaleTween = CreateScaleTween(scaleDownValue, onfinish);
                 break;
 
             case ButtonScaleType.ScaleUp:
-                scaleTween = CreateScaleTween(scaleUpValue);
+                scaleTween = CreateScaleTween(scaleUpValue, onfinish);
                 break;
 
             case ButtonScaleType.Punch:
-                scaleTween = CreatePunchTween();
+                scaleTween = CreatePunchTween(onfinish);
                 break;
 
             case ButtonScaleType.Bounce:
-                scaleTween = CreateBounceTween();
+                scaleTween = CreateBounceTween(onfinish);
                 break;
         }
 
@@ -161,7 +163,7 @@ public class UIButton : MonoBehaviour
         }
     }
 
-    private Tween CreateScaleTween(float targetScale)
+    private Tween CreateScaleTween(float targetScale,Action onfinish = null)
     {
         return DOTween.Sequence()
 
@@ -173,19 +175,22 @@ public class UIButton : MonoBehaviour
             .Append(transform.DOScale(
                 originalScale,
                 animationDuration * 0.6f)
-                .SetEase(scaleUpEase));
+                .SetEase(scaleUpEase))
+            .OnComplete(() => onfinish?.Invoke())
+            ;
     }
 
-    private Tween CreatePunchTween()
+    private Tween CreatePunchTween(Action onfinish = null)
     {
         return transform.DOPunchScale(
             originalScale * punchStrength,
             animationDuration,
             vibrato,
-            elasticity);
+            elasticity)
+            .OnComplete(() => onfinish?.Invoke()); 
     }
 
-    private Tween CreateBounceTween()
+    private Tween CreateBounceTween(Action onfinish = null)
     {
         return DOTween.Sequence()
 
@@ -202,7 +207,8 @@ public class UIButton : MonoBehaviour
             .Append(transform.DOScale(
                 originalScale,
                 animationDuration * 0.4f)
-                .SetEase(Ease.OutBounce));
+                .SetEase(Ease.OutBounce))
+                .OnComplete(()=> onfinish?.Invoke());
     }
 
     public void StopScaleAnimation()

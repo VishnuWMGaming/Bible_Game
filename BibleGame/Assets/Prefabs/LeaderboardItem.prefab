@@ -496,6 +496,7 @@ GameObject:
   - component: {fileID: 6273396534763591090}
   - component: {fileID: 7418513886987275497}
   - component: {fileID: 7994373828998729540}
+  - component: {fileID: 7716500358488724472}
   m_Layer: 5
   m_Name: LeaderboardItem
   m_TagString: Untagged
@@ -545,7 +546,7 @@ MonoBehaviour:
   loadingObj: {fileID: 1882314623762362640}
   imageDownloader: {fileID: 5539999652246810687}
   mID: 
-  mButton: {fileID: 6273396534763591090}
+  mButton: {fileID: 7716500358488724472}
 --- !u!114 &5539999652246810687
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -640,6 +641,36 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 3
+--- !u!114 &7716500358488724472
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7497128724187629022}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 877bcea34fad455409414c0354c4c27b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButton
+  buttonText: {fileID: 0}
+  button: {fileID: 0}
+  isSetAct: 0
+  mSelectedImg: {fileID: 0}
+  mUnSelectedImg: {fileID: 0}
+  scaleType: 1
+  scaleDownValue: 0.9
+  scaleUpValue: 1.1
+  animationDuration: 0.25
+  punchStrength: 0.15
+  vibrato: 5
+  elasticity: 0.5
+  scaleDownEase: 6
+  scaleUpEase: 27
+  ignoreTimeScale: 1
+  mClickAction:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &7904036083471514860
 GameObject:
   m_ObjectHideFlags: 0
