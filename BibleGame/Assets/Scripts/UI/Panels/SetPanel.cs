@@ -1,8 +1,11 @@
 using BibleGame;
+using BibleGame.API;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+
+using DebugUtils;
 
 public class SetPanel : MonoBehaviour
 {
@@ -45,7 +48,38 @@ public class SetPanel : MonoBehaviour
             case SetPanelType.myProfile: _editPanel.SetActive(true); break;
             case SetPanelType.termsCondition: _termsPanel.SetActive(true); break;
             case SetPanelType.logout: _logoutPanel.SetActive(true); break;
-            case SetPanelType.delete: _deletePanel.SetActive(true); break;
+            case SetPanelType.delete: 
+
+                PopUp.Instance.ShowChoice("Are you sure you want to delete your account?", "Yes", "No", 
+                () =>
+                {
+                    ProfileAPI.DeleteProfile((success) =>
+                    {
+                        PopUp.Instance.EnableLoad(false);
+
+                        if (!success)
+                        {
+                            Debug.LogError("Delete profile failed !!");
+                            return;
+                        }
+
+                        DevDebug.Log("Deleted account successfully !!", DebugColor.Green);
+
+                        PlayerPrefs.DeleteAll();
+
+                        gameObject.SetActive(false);
+                        Actions.ChangePanelActions(CanvasType.login);
+                    });
+
+                    //AudioManager.Instance.PlayButton();
+                    //_deletePanel.SetActive(true);
+                },
+                () =>
+                {
+                    //AudioManager.Instance.PlayButton();
+                });
+
+                break;
         };
     }
 

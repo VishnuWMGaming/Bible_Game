@@ -1,3 +1,4 @@
+using DebugUtils;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -17,6 +18,8 @@ public class TopLeader : MonoBehaviour
 
     [SerializeField] Button mShowBtn;
 
+    [SerializeField] GameObject mloadingSprite;
+
     [Space]
     [SerializeField] string mUserID;
 
@@ -25,7 +28,7 @@ public class TopLeader : MonoBehaviour
 
     private void OnEnable()
     {
-      
+        mloadingSprite.SetActive(true);
     }
 
     private void OnDisable()
@@ -36,8 +39,13 @@ public class TopLeader : MonoBehaviour
 
     public void Init(string id, string name, float score, Sprite sprite,ITopLeader callbackIN)
     {
+        DevDebug.Log($"TopLeader Init .. {name} - {score} ", DebugColor.Green);
+
+
+        mloadingSprite.SetActive(false);
+
         mName.text = name;
-        mScore.text = "";
+        //mScore.text = "";
 
         mUserID = id;
 

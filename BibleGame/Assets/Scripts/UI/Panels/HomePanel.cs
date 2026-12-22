@@ -22,14 +22,11 @@ public class HomePanel : MonoBehaviour
 
     [SerializeField] Button settingBtn;
     [SerializeField] Button playBtn;
-    [SerializeField] Button leaderBoardBtn;
+    [SerializeField] UIButton leaderBoardBtn;
     [SerializeField] Button explorerBtn;
     [SerializeField] Button LoginBtn;
     [SerializeField] Button SignUpBtn;
     [SerializeField] Button closeButton;
-
-    [Space]
-    [SerializeField] PostImage iPic;
 
     [Header("ImageDownloader")]
     [SerializeField] ImageDownloader imageDownloader;
@@ -50,6 +47,8 @@ public class HomePanel : MonoBehaviour
     /// </summary>
     private void OnEnable()
     {
+        PopUp.Instance.EnableLoad(true);
+
         AppData.isGuestLogin = false;
 
         settingBtn?.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); Actions.ChangePanelActions(CanvasType.setPanel); });
@@ -61,12 +60,14 @@ public class HomePanel : MonoBehaviour
         string token = PlayerPrefs.GetString("AuthorizationToken");
         if (string.IsNullOrEmpty(token))
         {
+            PopUp.Instance.EnableLoad(false);
+
             userName.text = "Guest";
             churchName.text = "";
 
             PopUp.Instance.ShowChoice("Welcome to <b>iTreasure!</b> \n How would you like to continue?",
                                       "Login",
-                                      "Continue as Guest",
+                                      "Guestlogin",
                                       () =>
                                       {
                                           AudioManager.Instance.PlayButton();
@@ -104,7 +105,7 @@ public class HomePanel : MonoBehaviour
         }
 
         //  Leaderboard button listener
-        leaderBoardBtn?.onClick.AddListener(() =>
+        leaderBoardBtn?.mClickAction.AddListener(() =>
         {
             IsUserLogedIn();
         });
@@ -202,10 +203,6 @@ public class HomePanel : MonoBehaviour
 
             Sprite pic = res.ResponseData.profile_pic == "0" ? null : await DownloadSpriteAsync($"{ServiceURL.imageURL}{res.ResponseData.profile_pic}");
 
-            if (pic != null)
-                iPic.SetRightSize(pic, true);
-
-
             UserInfoAPI.Get(async (success, res) =>
             {
                 if (!success)
@@ -263,7 +260,8 @@ public class HomePanel : MonoBehaviour
                            churchName,
                            userStreaks,
                            levelsEarned,
-                           coinsEarned);
+                           coinsEarned,
+                           pic);
 
                 mGameTab.Show();
                 mBibleTab.Show();
@@ -285,7 +283,7 @@ public class HomePanel : MonoBehaviour
     {
         settingBtn?.onClick.RemoveAllListeners();
         playBtn?.onClick.RemoveAllListeners();
-        leaderBoardBtn.onClick.RemoveAllListeners();
+        leaderBoardBtn.mClickAction.RemoveAllListeners();
 
         explorerBtn?.onClick.RemoveAllListeners();
         LoginBtn?.onClick.RemoveAllListeners();

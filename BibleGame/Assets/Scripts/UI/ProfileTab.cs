@@ -1,7 +1,8 @@
-using UnityEngine;
+using BibleGame.API;
 using DG.Tweening;
 using TMPro;
-using BibleGame.API;
+using UnityEngine;
+using UnityEngine.Rendering;
 
 
 public class profileTab : MonoBehaviour
@@ -14,6 +15,9 @@ public class profileTab : MonoBehaviour
     [SerializeField] TMP_Text mScore;
     [SerializeField] TMP_Text mCoins;
 
+
+    [Space]
+    [SerializeField] PostImage iPic;
 
     [Space]
     [SerializeField] UISlideAnimation slideAnimation;
@@ -32,7 +36,8 @@ public class profileTab : MonoBehaviour
                      string churchName,
                      int streaks,
                      int score,
-                     int coins)
+                     int coins,
+                     Sprite pic)
                     
     {
         mName.text = name;
@@ -40,6 +45,9 @@ public class profileTab : MonoBehaviour
         mStreaks.text = streaks.ToString();
         mCoins.text = coins.ToString();
         mScore.text = score.ToString();
+
+        if(pic != null)
+        iPic.SetRightSize(pic, true);
 
         slideAnimation.Show();
     }

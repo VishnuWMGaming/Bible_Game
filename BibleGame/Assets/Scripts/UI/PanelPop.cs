@@ -11,5 +11,4 @@ public class PanelPop : MonoBehaviour
 
     [SerializeField] TMP_Text messageText;
     public TMP_Text messageTxt => messageText;
-
 }

@@ -1,6 +1,7 @@
 using BibleGame;
 using BibleGame.API;
 using DebugUtils;
+using DG.Tweening;
 using PolyAndCode.UI;
 using System;
 using System.Collections.Generic;
@@ -15,9 +16,14 @@ using static BibleGame.API.LeaderBoardAPI;
 public class LeaderboardPanel : MonoBehaviour, IRecyclableScrollRectDataSource,ITopLeader,ILeaderboardItem,IUserItem
 {
     [Header("UI Settings:")]
-    [SerializeField] Button backButton;
-    [SerializeField] RecyclableScrollRect recyclableScrollRect;
+    [SerializeField] UIButton backButton;
+
+    [SerializeField] AutoScrollUI scrollUI;
+
     [SerializeField] List<LeaderboardData> leaderboardDataList = new List<LeaderboardData>();
+
+    [SerializeField] GameObject mLeaderPanel;
+    [SerializeField] LeaderboardItem mUserObj;
 
     [Header("ImageLoader:")]
     [SerializeField] ImageDownloader imageDownloader;
@@ -33,6 +39,8 @@ public class LeaderboardPanel : MonoBehaviour, IRecyclableScrollRectDataSource,I
     [SerializeField] UserInfoPanel infoPanel;
 
 
+
+
     private SynchronizationContext unitySyncContext;
 
 
@@ -44,14 +52,21 @@ public class LeaderboardPanel : MonoBehaviour, IRecyclableScrollRectDataSource,I
     private void OnEnable()
     {
         // Back button → Go to Home
-        backButton?.onClick.AddListener(() =>
+        backButton?.mClickAction.AddListener(() =>
         {
             AudioManager.Instance.PlayButton();
             Actions.ChangePanelActions(CanvasType.home);
         });
 
-        recyclableScrollRect.ClearData();
         leaderboardDataList.Clear();
+
+        mLeaderPanel.transform.DOKill();
+        mLeaderPanel.transform.localScale = Vector3.one * 0.65f;
+        mLeaderPanel.gameObject.SetActive(true);
+
+        mLeaderPanel.transform.DOScale(Vector3.one, 0.5f)
+           .SetEase(Ease.OutBack, 1.5f)
+           .SetUpdate(true);
 
         PopUp.Instance.EnableLoad(true);
         LeaderBoardAPI.GetData(async (success, res) =>
@@ -79,12 +94,19 @@ public class LeaderboardPanel : MonoBehaviour, IRecyclableScrollRectDataSource,I
 
             Sprite thirdsprite = res.ResponseData[2].profile_pic == "0" ? null : await DownloadSpriteAsync($"{ServiceURL.imageURL}{res.ResponseData[2].profile_pic}");
             thirdLeader.Init(res.ResponseData[2].user_id, res.ResponseData[2].user_name, res.ResponseData[2].score, thirdsprite, this);
-            //-------------------------------------------LeaderBoard List Response From Backend--------------------------//
-            for (int i = 0; i < res.ResponseData.Count; i++)
-            {
-                Debug.LogWarning($"Index: {i}, Rank: {res.ResponseData[i].rank}, Name: {res.ResponseData[i].user_name}"); 
-            }
-            //-----------------------------------------------------------------------------------------------------------//
+
+
+            ////-------------------------------------------LeaderBoard List Response From Backend--------------------------//
+            //for (int i = 0; i < res.ResponseData.Count; i++)
+            //{
+            //    Debug.LogWarning($"Index: {i}, Rank: {res.ResponseData[i].rank}, Name: {res.ResponseData[i].user_name}"); 
+            //}
+
+            PopUp.Instance.EnableLoad(false);
+
+            //scrollUI.ClearData();
+
+            ////-----------------------------------------------------------------------------------------------------------//
             for (int i = 3; i < res.ResponseData.Count; i++)
             {
                 //Sprite sprite = res.ResponseData[i].profile_pic == "0" ? null : await DownloadSpriteAsync($"{ServiceURL.imageURL}{res.ResponseData[i].profile_pic}");'
@@ -93,34 +115,37 @@ public class LeaderboardPanel : MonoBehaviour, IRecyclableScrollRectDataSource,I
 
                 LeaderboardData data = new LeaderboardData(res.ResponseData[i].user_id, res.ResponseData[i].user_name, res.ResponseData[i].rank, mSpriteUrl);
                 leaderboardDataList.Add(data);
+
+                LeaderboardItem item = scrollUI.AddData(scrollUI.Content, mUserObj);
+                item.Initialize(data.id, data.name, data.rank, data.pic, this);
             }
 
 
-            DevDebug.Log($"UserName :{GetProfileAPI.profilData.name}", DebugColor.Brown);
+            //DevDebug.Log($"UserName :{GetProfileAPI.profilData.name}", DebugColor.Brown);
 
-            string profileName = GetProfileAPI.profilData?.name;
+            //string profileName = GetProfileAPI.profilData?.name;
 
 
-            string mSpriteUrlUser = GetProfileAPI.profilData?.profile_pic == "0" ? null : $"{ServiceURL.imageURL}{GetProfileAPI.profilData?.profile_pic}";
+            //string mSpriteUrlUser = GetProfileAPI.profilData?.profile_pic == "0" ? null : $"{ServiceURL.imageURL}{GetProfileAPI.profilData?.profile_pic}";
 
-            RankUser user = res.ResponseData.Find(x =>
-                                                  x != null &&
-                                                  !string.IsNullOrEmpty(x.user_name) &&
-                                                  x.user_name.IndexOf(profileName, StringComparison.OrdinalIgnoreCase) >= 0
-                                                 );
+            //RankUser user = res.ResponseData.Find(x =>
+            //                                      x != null &&
+            //                                      !string.IsNullOrEmpty(x.user_name) &&
+            //                                      x.user_name.IndexOf(profileName, StringComparison.OrdinalIgnoreCase) >= 0
+            //                                     );
 
-            if (user == null)
-            {
-                mUserItem.Initialize(GetProfileAPI.profilData.user_id, GetProfileAPI.profilData.name,-1, mSpriteUrlUser,this);
+            //if (user == null)
+            //{
+            //    mUserItem.Initialize(GetProfileAPI.profilData.user_id, GetProfileAPI.profilData.name,-1, mSpriteUrlUser,this);
 
-                PopUp.Instance.EnableLoad(false);
-                Invoke("Initialize", 0.3f);
+            //    PopUp.Instance.EnableLoad(false);
+            //    Invoke("Initialize", 0.3f);
 
-                return;
-            }
+            //    return;
+            //}
 
-            DevDebug.Log($"User is present in the leaderboard  : {user.user_id}", DebugColor.Coral);
-            mUserItem.Initialize(user.user_id, user.user_name, user.rank, mSpriteUrlUser,this);
+            //DevDebug.Log($"User is present in the leaderboard  : {user.user_id}", DebugColor.Coral);
+            //mUserItem.Initialize(user.user_id, user.user_name, user.rank, mSpriteUrlUser,this);
 
             PopUp.Instance.EnableLoad(false);
             Invoke("Initialize", 0.3f);
@@ -130,7 +155,8 @@ public class LeaderboardPanel : MonoBehaviour, IRecyclableScrollRectDataSource,I
 
     private void OnDisable()
     {
-        backButton?.onClick.RemoveAllListeners();
+        backButton?.mClickAction.RemoveAllListeners();
+        mLeaderPanel.gameObject.SetActive(false);
     }
 
     private void Start()
@@ -140,7 +166,7 @@ public class LeaderboardPanel : MonoBehaviour, IRecyclableScrollRectDataSource,I
 
     private void Initialize()
     {
-        recyclableScrollRect.Initialize(this);
+
     }
 
     public void ShowInfo(string id)
