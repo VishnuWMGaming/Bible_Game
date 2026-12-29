@@ -1,3 +1,4 @@
+using DebugUtils;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -26,6 +27,8 @@ public class Strick : MonoBehaviour
 
     public void Init(string val,int ind,float percentage,IStrick callbackIN)
     {
+        DevDebug.Log($"Resume \nTitle:{val} \nPercentage:{percentage} ", DebugColor.Pink);
+
         detail.text = val;
         index = ind;
 

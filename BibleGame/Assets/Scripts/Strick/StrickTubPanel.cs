@@ -1,4 +1,5 @@
 using BibleGame.API;
+using DebugUtils;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 
@@ -53,6 +54,7 @@ public class StrickTubPanel : MonoBehaviour, IStrick
                 $"<size=15>{age}\n{data.testament} Testamant</size>";
 
             float percentage = data.percentage;
+            DevDebug.Log($"Resume \nTitle:{title} \nPercentage:{percentage} ", DebugColor.Orange);
 
             strick.Init(title, StreakAPI.streakDatas.Count-1, percentage, this);
 

@@ -33,7 +33,10 @@ public class UIButton : MonoBehaviour
     [Header("UI Settings")]
     [SerializeField] bool isSetAct = false;
     [SerializeField] Sprite mSelectedImg;
+    [SerializeField] Color mTextSelectedColor;
+
     [SerializeField] Sprite mUnSelectedImg;
+    [SerializeField] Color mTextUnSelectedColor;
 
     [Header("Scale Animation Settings")]
     [SerializeField] ButtonScaleType scaleType = ButtonScaleType.None;
@@ -114,11 +117,21 @@ public class UIButton : MonoBehaviour
     public void SelectAction()
     {
         button.image.sprite = mSelectedImg;
+
+        if (buttonText != null)
+        {
+            buttonText.color = mTextSelectedColor;
+        }
     }
 
     public void UnSelectAction()
     {
         button.image.sprite = mUnSelectedImg;
+
+        if(buttonText != null)
+        {
+            buttonText.color = mTextUnSelectedColor;
+        }
     }
 
     #endregion
