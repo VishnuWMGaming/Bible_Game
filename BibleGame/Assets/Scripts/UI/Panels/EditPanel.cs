@@ -19,9 +19,9 @@ public class EditPanel : MonoBehaviour
     [SerializeField] TMP_InputField church_InputField;
 
     [Space]
-    [SerializeField] Button saveBtn;
-    [SerializeField] Button backbtn;
-    [SerializeField] Button saveProfile;
+    [SerializeField] UIButton saveBtn;
+    [SerializeField] UIButton backbtn;
+    [SerializeField] UIButton saveProfile;
 
     [Space]
     [SerializeField] PostImage pic;
@@ -44,14 +44,14 @@ public class EditPanel : MonoBehaviour
         name_InputField.onValueChanged.AddListener(SaveChecKAction);
         church_InputField.onValueChanged.AddListener(SaveChecKAction);
 
-        saveBtn.interactable = false;
-        saveBtn.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); SaveAction(); });
+        saveBtn.mClickAction.AddListener(() => { AudioManager.Instance.PlayButton(); SaveAction(); });
+        saveBtn.GetButton.interactable = false;
+        
+        backbtn.mClickAction.AddListener(() => { AudioManager.Instance.PlayButton(); Actions.ChangePanelActions(CanvasType.setPanel); });
+        backbtn.mClickAction.AddListener(() => { AudioManager.Instance.PlayButton(); CloseAction?.Invoke(); });
+        backbtn.mClickAction.AddListener(() => { AudioManager.Instance.PlayButton(); gameObject.SetActive(false); });
 
-        backbtn.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); Actions.ChangePanelActions(CanvasType.setPanel); });
-        backbtn.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); CloseAction?.Invoke(); });
-        backbtn.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); gameObject.SetActive(false); });
-
-        saveProfile?.onClick.AddListener(SavePic);
+        saveProfile?.mClickAction.AddListener(SavePic);
 
         if(AppData.loginData.Pic != null) 
          pic.SetRightSize(AppData.loginData.Pic);
@@ -59,8 +59,9 @@ public class EditPanel : MonoBehaviour
 
     private void OnDisable()
     {
-        saveBtn.onClick.RemoveAllListeners();
-        saveProfile?.onClick.RemoveAllListeners();
+        saveBtn.mClickAction.RemoveAllListeners();
+        saveProfile?.mClickAction.RemoveAllListeners();
+
         name_InputField.onValueChanged.RemoveAllListeners();
         church_InputField.onValueChanged.RemoveAllListeners();
     }
@@ -126,7 +127,7 @@ public class EditPanel : MonoBehaviour
 
     private void SaveChecKAction(string data)
     {
-        saveBtn.interactable = !String.IsNullOrWhiteSpace(data);
+        saveBtn.GetButton.interactable = !String.IsNullOrWhiteSpace(data);
        
         //_name = data;
     }

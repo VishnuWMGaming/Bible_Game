@@ -1,16 +1,16 @@
 using BibleGame;
 using BibleGame.API;
+using DebugUtils;
+using DG.Tweening;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-using DebugUtils;
-
 public class SetPanel : MonoBehaviour
 {
     [Header("UI Settings:")]
-    [SerializeField] Button backButton;
+    [SerializeField] UIButton backButton;
 
 
     [Header("Panels")]
@@ -24,7 +24,7 @@ public class SetPanel : MonoBehaviour
     /// </summary>
     private void OnEnable()
     {
-        backButton.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); Actions.ChangePanelActions(CanvasType.setPanel); });
+        backButton.mClickAction.AddListener(() => { AudioManager.Instance.PlayButton(); Actions.ChangePanelActions(CanvasType.setPanel); });
 
         _editPanel.GetComponent<EditPanel>().CloseAction.AddListener(()=> { AudioManager.Instance.PlayButton(); this.gameObject.SetActive(false); });
         _termsPanel.GetComponent<TermsConditionPanel>().CloseAction.AddListener(() => { AudioManager.Instance.PlayButton(); this.gameObject.SetActive(false); } );
@@ -37,7 +37,7 @@ public class SetPanel : MonoBehaviour
     /// </summary>
     private void OnDisable()
     {
-        backButton.onClick.RemoveAllListeners();
+        backButton.mClickAction.RemoveAllListeners();
     }
 
 
@@ -45,9 +45,48 @@ public class SetPanel : MonoBehaviour
     {
         switch(type)
         {
-            case SetPanelType.myProfile: _editPanel.SetActive(true); break;
-            case SetPanelType.termsCondition: _termsPanel.SetActive(true); break;
-            case SetPanelType.logout: _logoutPanel.SetActive(true); break;
+            case SetPanelType.myProfile:
+
+                _editPanel.transform.DOKill();
+                _editPanel.transform.localScale = Vector3.one * 0.65f;
+                _editPanel.gameObject.SetActive(true);
+
+                _editPanel.transform.DOScale(Vector3.one, 0.5f)
+                   .SetEase(Ease.OutBack, 1.5f)
+                   .SetUpdate(true);
+             break;
+
+            case SetPanelType.termsCondition:
+
+                _termsPanel.transform.DOKill();
+                _termsPanel.transform.localScale = Vector3.one * 0.65f;
+                _termsPanel.gameObject.SetActive(true);
+
+                _termsPanel.transform.DOScale(Vector3.one, 0.5f)
+                   .SetEase(Ease.OutBack, 1.5f)
+                   .SetUpdate(true);
+
+                break;
+
+            case SetPanelType.logout:
+
+
+                PopUp.Instance.ShowChoice("Are you sure you want to logout your account?", "Yes", "No",
+                () =>
+                {
+                    AudioManager.Instance.PlayButton(); PlayerPrefs.DeleteAll();
+                    Actions.ChangePanelActions(CanvasType.splash);
+
+                    //AudioManager.Instance.PlayButton();
+                    //_logoutPanel.SetActive(true);
+                },
+                () =>
+                {
+                    Actions.ChangePanelActions(CanvasType.setPanel);
+                });
+
+                break;
+
             case SetPanelType.delete: 
 
                 PopUp.Instance.ShowChoice("Are you sure you want to delete your account?", "Yes", "No", 
@@ -70,13 +109,10 @@ public class SetPanel : MonoBehaviour
                         gameObject.SetActive(false);
                         Actions.ChangePanelActions(CanvasType.login);
                     });
-
-                    //AudioManager.Instance.PlayButton();
-                    //_deletePanel.SetActive(true);
                 },
                 () =>
                 {
-                    //AudioManager.Instance.PlayButton();
+                    Actions.ChangePanelActions(CanvasType.setPanel);
                 });
 
                 break;

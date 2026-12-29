@@ -2,6 +2,7 @@ using BibleGame;
 using BibleGame.API;
 using BibleGame.Data;
 using DebugUtils;
+using DG.Tweening;
 using JetBrains.Annotations;
 using System;
 using System.Collections;
@@ -13,14 +14,16 @@ using UnityEngine.UI;
 public class SettingsPanel : MonoBehaviour
 {
     [Header("UI Settings:")]
-    [SerializeField] Button myProfileButton;
-    [SerializeField] Button termsConditionButton;
-    [SerializeField] Button logoutButton;
-    [SerializeField] Button deleteButton;
-    [SerializeField] Button homeButton;
-    [SerializeField] Button languageButton;
+    [SerializeField] UIButton myProfileButton;
+
+    [SerializeField] UIButton termsConditionButton;
+    [SerializeField] UIButton logoutButton;
+    [SerializeField] UIButton deleteButton;
+    [SerializeField] UIButton homeButton;
+    [SerializeField] UIButton languageButton;
     [SerializeField] TMP_Text userName;
     [SerializeField] GameObject disablerPanel;
+    [SerializeField] GameObject mSettingsPanel;
 
     [SerializeField] SetPanel _setPanel;
 
@@ -51,15 +54,24 @@ public class SettingsPanel : MonoBehaviour
             "Kreyol"
         };
 
-     languageDropdown.AddOptions(options);
+
+        mSettingsPanel.transform.DOKill();
+        mSettingsPanel.transform.localScale = Vector3.one * 0.65f;
+        mSettingsPanel.gameObject.SetActive(true);
+
+        mSettingsPanel.transform.DOScale(Vector3.one, 0.5f)
+           .SetEase(Ease.OutBack, 1.5f)
+           .SetUpdate(true);
+
+        languageDropdown.AddOptions(options);
 
         languageDropdown.value = PlayerPrefs.HasKey("lang") ? PlayerPrefs.GetInt("lang") : 0;
-        myProfileButton.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); EnablePanel(SetPanelType.myProfile); });
-        termsConditionButton.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); EnablePanel(SetPanelType.termsCondition); });
-        logoutButton.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); EnablePanel(SetPanelType.logout); });
-        homeButton.onClick.AddListener(() => { AudioManager.Instance.PlayButton(); Actions.ChangePanelActions(CanvasType.home); });
+        myProfileButton.mClickAction.AddListener(() => { AudioManager.Instance.PlayButton(); EnablePanel(SetPanelType.myProfile); });
+        termsConditionButton.mClickAction.AddListener(() => { AudioManager.Instance.PlayButton(); EnablePanel(SetPanelType.termsCondition); });
+        logoutButton.mClickAction.AddListener(() => { AudioManager.Instance.PlayButton(); EnablePanel(SetPanelType.logout); });
+        homeButton.mClickAction.AddListener(() => { AudioManager.Instance.PlayButton(); Actions.ChangePanelActions(CanvasType.home); });
 
-        deleteButton.onClick.AddListener(() =>
+        deleteButton.mClickAction.AddListener(() =>
         {
             AudioManager.Instance.PlayButton();
             EnablePanel(SetPanelType.delete);
@@ -93,18 +105,18 @@ public class SettingsPanel : MonoBehaviour
         string token = PlayerPrefs.GetString("AuthorizationToken");
         if (string.IsNullOrEmpty(token))
         {
-            myProfileButton.interactable = false;
-            logoutButton.interactable=false;
-            deleteButton.interactable=false;
-            languageButton.interactable = false;
+            myProfileButton.GetButton.interactable = false;
+            logoutButton.GetButton.interactable=false;
+            deleteButton.GetButton.interactable=false;
+            languageButton.GetButton.interactable = false;
             disablerPanel.SetActive(true);
         }
         else
         {
-            myProfileButton.interactable = true;
-            logoutButton.interactable = true;
-            deleteButton.interactable = true;
-            languageButton.interactable = true;
+            myProfileButton.GetButton.interactable = true;
+            logoutButton.GetButton.interactable = true;
+            deleteButton.GetButton.interactable = true;
+            languageButton.GetButton.interactable = true;
             disablerPanel.SetActive(false);
         }
     }
@@ -120,12 +132,14 @@ public class SettingsPanel : MonoBehaviour
     /// </summary>
     private void OnDisable()
     {
-        myProfileButton.onClick.RemoveAllListeners();
-        termsConditionButton.onClick.RemoveAllListeners();
-        logoutButton.onClick.RemoveAllListeners();
-        homeButton.onClick.RemoveAllListeners();
+        myProfileButton.mClickAction.RemoveAllListeners();
+        termsConditionButton.mClickAction.RemoveAllListeners();
+        logoutButton.mClickAction.RemoveAllListeners();
+        homeButton.mClickAction.RemoveAllListeners();
 
         sfxSlider?.onValueChanged.RemoveAllListeners();
+
+        mSettingsPanel.gameObject.SetActive(false);
     }
 
     private void EnablePanel(SetPanelType type)
@@ -133,7 +147,8 @@ public class SettingsPanel : MonoBehaviour
         _setPanel.gameObject.SetActive(true);
         _setPanel.OpenSetPanel(type);
 
-        this.gameObject.SetActive(false);
+
+        //this.gameObject.SetActive(false);
     }
 
 }
