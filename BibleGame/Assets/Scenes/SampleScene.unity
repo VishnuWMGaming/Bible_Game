@@ -348,7 +348,7 @@ MonoBehaviour:
   termsConditionButton: {fileID: 1315138641}
   logoutButton: {fileID: 1439408072}
   deleteButton: {fileID: 2025850454}
-  homeButton: {fileID: 1315138641}
+  homeButton: {fileID: 1525623522}
   languageButton: {fileID: 1512398030}
   userName: {fileID: 763551636}
   disablerPanel: {fileID: 109256429}
@@ -48909,11 +48909,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButton
   buttonText: {fileID: 0}
-  button: {fileID: 0}
+  button: {fileID: 1235824202}
   isSetAct: 0
   mSelectedImg: {fileID: 0}
   mUnSelectedImg: {fileID: 0}
-  scaleType: 0
+  scaleType: 1
   scaleDownValue: 0.9
   scaleUpValue: 1.1
   animationDuration: 0.25
@@ -51964,7 +51964,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButton
   buttonText: {fileID: 0}
-  button: {fileID: 0}
+  button: {fileID: 1310262888}
   isSetAct: 0
   mSelectedImg: {fileID: 0}
   mUnSelectedImg: {fileID: 0}
