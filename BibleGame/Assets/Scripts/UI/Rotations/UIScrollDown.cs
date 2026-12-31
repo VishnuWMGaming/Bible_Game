@@ -181,6 +181,20 @@ public sealed class UIScrollDown : MonoBehaviour
             Open();
     }
 
+    public void SetValue(int index, bool notify = false)
+    {
+        Select(index, notify);
+    }
+
+    public void SetValue(string value, bool notify = false)
+    {
+        int index = Control.options.FindIndex(option =>
+            string.Equals(option.text, value, StringComparison.OrdinalIgnoreCase));
+
+        if (index >= 0)
+            Select(index, notify);
+    }
+
     #endregion
 
     #region Animation

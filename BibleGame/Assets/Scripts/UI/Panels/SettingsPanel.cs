@@ -30,15 +30,17 @@ public class SettingsPanel : MonoBehaviour
     [Header("Volume")]
     [SerializeField] Slider bgSlider;
     [SerializeField] Slider sfxSlider;
-    public TMP_Dropdown languageDropdown;
+
+    [Space]
+    [SerializeField] GameObject languageDropPanel;
+    public UIScrollDown languageDropdown;
     /// <summary>
     /// Action implemented on enable
     /// </summary>
     private void OnEnable()
     {
-        IsUserLoggedIn();
         // Clear old options
-        languageDropdown.ClearOptions();
+       // languageDropdown.ClearOptions();
 
         // Add new language options
         var options = new List<string>
@@ -63,9 +65,9 @@ public class SettingsPanel : MonoBehaviour
            .SetEase(Ease.OutBack, 1.5f)
            .SetUpdate(true);
 
-        languageDropdown.AddOptions(options);
+        //languageDropdown.AddOptions(options);
 
-        languageDropdown.value = PlayerPrefs.HasKey("lang") ? PlayerPrefs.GetInt("lang") : 0;
+        languageDropdown.SetValue(PlayerPrefs.HasKey("lang") ? PlayerPrefs.GetInt("lang") : 0);
         myProfileButton.mClickAction.AddListener(() => { AudioManager.Instance.PlayButton(); EnablePanel(SetPanelType.myProfile); });
         termsConditionButton.mClickAction.AddListener(() => { AudioManager.Instance.PlayButton(); EnablePanel(SetPanelType.termsCondition); });
         logoutButton.mClickAction.AddListener(() => { AudioManager.Instance.PlayButton(); EnablePanel(SetPanelType.logout); });
@@ -77,7 +79,15 @@ public class SettingsPanel : MonoBehaviour
             EnablePanel(SetPanelType.delete);
         });
 
-        languageDropdown.onValueChanged.AddListener(OnLanguageChanged);
+        languageDropdown.RemoveAllListeners();
+        languageDropdown.OnSelected += (int index, string selectedOption) =>
+        {
+            // LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.Locales[languagecode];
+            PlayerPrefs.SetInt("lang", index);
+            LanguageController.Instance.SetLanguage((Language)index);
+        };
+       
+
         if (PlayerPrefs.HasKey("SfxVol"))
         {
             sfxSlider.value = PlayerPrefs.GetFloat("SfxVol");
@@ -98,6 +108,8 @@ public class SettingsPanel : MonoBehaviour
         bgSlider?.onValueChanged.AddListener(AudioManager.Instance.ChangeVolBG);
 
         userName.text = AppData.loginData.Name;
+
+        IsUserLoggedIn();
     }
 
     private void IsUserLoggedIn()
@@ -117,6 +129,19 @@ public class SettingsPanel : MonoBehaviour
             logoutButton.GetButton.interactable = true;
             deleteButton.GetButton.interactable = true;
             languageButton.GetButton.interactable = true;
+
+            languageButton.mClickAction.AddListener(() =>
+            {
+                languageDropPanel.transform.DOKill();
+                languageDropPanel.transform.localScale = Vector3.one * 0.65f;
+                languageDropPanel.gameObject.SetActive(true);
+
+                languageDropPanel.transform.DOScale(Vector3.one, 0.5f)
+                   .SetEase(Ease.OutBack, 1.5f)
+                   .SetUpdate(true);
+            });
+
+
             disablerPanel.SetActive(false);
         }
     }
@@ -136,6 +161,7 @@ public class SettingsPanel : MonoBehaviour
         termsConditionButton.mClickAction.RemoveAllListeners();
         logoutButton.mClickAction.RemoveAllListeners();
         homeButton.mClickAction.RemoveAllListeners();
+        languageButton.mClickAction.RemoveAllListeners();
 
         sfxSlider?.onValueChanged.RemoveAllListeners();
 

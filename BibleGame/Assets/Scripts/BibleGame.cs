@@ -169,6 +169,7 @@ namespace BibleGame
 
         public class UserData
         {
+            public static string bibletype;
             public static string bibleId;
             public static string bibleName;
             public static string bookName;
